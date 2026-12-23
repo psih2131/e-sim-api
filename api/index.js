@@ -3,6 +3,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import esimRouter from './routes/esim.js';
+import authRouter from './routes/auth.js';
 // import errorMiddleware from '../api/middleware/errorMiddleware.js';
 
 // import authRouter from './routes/authRouter.js';
@@ -20,8 +21,12 @@ function start() {
     app.use(cookieParser());
 
     app.use('/api/v1/esim', esimRouter);
+    app.use('/api/v1/auth', authRouter);
 
-    // app.use(errorMiddleware);
+    app.use((error, req, res, next) => {
+        const status = error.status || 500;
+        return res.status(status).json({ success: false, message: error.message });
+    });
 
     app.listen(port, () => {
         console.log(`Server is running on port ${port}`);
